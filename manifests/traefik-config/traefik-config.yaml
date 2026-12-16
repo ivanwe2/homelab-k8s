@@ -17,3 +17,21 @@ spec:
     podDisruptionBudget:
       enabled: true
       minAvailable: 1
+  logs:
+      access:
+        enabled: true              # one JSON line per request on Traefik's standard output (underattack, D35)
+        format: json
+        fields:
+          general:
+            defaultmode: keep      # every standard field: method, path with query, status, client address...
+          headers:
+            defaultmode: drop      # no request headers (cookies, Authorization)...
+            names:
+              User-Agent: keep     # ...except this one
+  ports:                         # routers log nothing by default; an Ingress opts in with the annotation
+    web:                         # traefik.ingress.kubernetes.io/router.observability.accesslogs: "true"
+      observability:
+        accessLogs: false
+    websecure:
+      observability:
+        accessLogs: false

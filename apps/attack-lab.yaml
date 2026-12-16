@@ -1,0 +1,32 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: attack-lab
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io   # deleting the Application deletes the lab with it
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/ivanwe2/underattack.git   # the attack-detector project, not this repo
+    targetRevision: main
+    path: deploy/attack-lab        # OWASP Juice Shop: deliberately vulnerable, LAN-only
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: attack-lab
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m
+      refresh: true
+    syncOptions:
+      - CreateNamespace=true
+    managedNamespaceMetadata:      # labels for the namespace CreateNamespace makes
+      labels:
+        pod-security.kubernetes.io/enforce: restricted   # no privileged or root pods in the attack lab
