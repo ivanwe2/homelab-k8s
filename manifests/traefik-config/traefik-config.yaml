@@ -31,8 +31,23 @@ spec:
               User-Agent: keep     # ...except this one
     ports:                         # routers log nothing by default; an Ingress opts in with the annotation
       web:                         # traefik.ingress.kubernetes.io/router.observability.accesslogs: "true"
+        asDefault: true            # routers that name no entry point attach to web and websecure only
         observability:
           accessLogs: false
       websecure:
+        asDefault: true
         observability:
           accessLogs: false
+      lab:                         # underattack's attack lab (D39): only routers that list "lab" are served here
+        port: 8100
+        exposedPort: 8100
+        protocol: TCP
+        expose:
+          default: false           # not on the LoadBalancer, so not on the nodes' LAN addresses...
+          lab: true                # ...only on the ClusterIP Service traefik-lab
+        observability:
+          accessLogs: false
+    service:
+      additionalServices:
+        lab:
+          type: ClusterIP          # traefik-lab: reachable from inside the cluster only
