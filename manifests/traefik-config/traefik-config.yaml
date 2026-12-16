@@ -4,6 +4,7 @@ metadata:
   name: traefik           # must match the name of k3s's HelmChart
   namespace: kube-system  # and live where it lives
 spec:
+  failurePolicy: retry      # a failed upgrade never uninstalls Traefik; a fixed push upgrades again
   valuesContent: |-
     deployment:
       replicas: 2
@@ -17,7 +18,7 @@ spec:
     podDisruptionBudget:
       enabled: true
       minAvailable: 1
-  logs:
+    logs:
       access:
         enabled: true              # one JSON line per request on Traefik's standard output (underattack, D35)
         format: json
@@ -28,10 +29,10 @@ spec:
             defaultmode: drop      # no request headers (cookies, Authorization)...
             names:
               User-Agent: keep     # ...except this one
-  ports:                         # routers log nothing by default; an Ingress opts in with the annotation
-    web:                         # traefik.ingress.kubernetes.io/router.observability.accesslogs: "true"
-      observability:
-        accessLogs: false
-    websecure:
-      observability:
-        accessLogs: false
+    ports:                         # routers log nothing by default; an Ingress opts in with the annotation
+      web:                         # traefik.ingress.kubernetes.io/router.observability.accesslogs: "true"
+        observability:
+          accessLogs: false
+      websecure:
+        observability:
+          accessLogs: false
