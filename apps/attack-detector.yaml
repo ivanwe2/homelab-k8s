@@ -1,0 +1,32 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: attack-detector
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io   # deleting the Application deletes the detector with it
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/ivanwe2/underattack.git   # the attack-detector project, not this repo
+    targetRevision: main
+    path: deploy/detector          # the model service, later the log tailer
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: attack-detector     # apart from attack-lab: the tailer will hold a token that reads Traefik's logs
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m
+      refresh: true
+    syncOptions:
+      - CreateNamespace=true
+    managedNamespaceMetadata:      # labels for the namespace CreateNamespace makes
+      labels:
+        pod-security.kubernetes.io/enforce: restricted
