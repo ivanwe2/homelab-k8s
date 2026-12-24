@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cloud-root
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/ivanwe2/homelab-k8s.git
+    targetRevision: main
+    path: clusters/cloud/apps     # NOT apps/: that folder is the homelab cluster
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

@@ -1,0 +1,14 @@
+# Argo CD on the cloud cluster. Installed by hand with Helm, like at home.
+dex:
+  enabled: false                  # no SSO, only the local admin user
+
+configs:
+  params:
+    server.insecure: true         # the Tailscale proxy terminates TLS
+
+server:
+  ingress:
+    enabled: true
+    ingressClassName: tailscale   # not Traefik
+    hostname: cloud-argocd        # its name in your tailnet
+    tls: true
