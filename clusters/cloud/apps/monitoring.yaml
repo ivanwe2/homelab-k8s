@@ -1,0 +1,83 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cloud-monitoring
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  sources:
+    - repoURL: https://prometheus-community.github.io/helm-charts
+      chart: kube-prometheus-stack
+      targetRevision: 92.9.0
+      helm:
+        releaseName: monitoring
+        valuesObject:
+          # inside the k3s process, not separate pods (same as at home)
+          kubeControllerManager:
+            enabled: false
+          kubeScheduler:
+            enabled: false
+          kubeProxy:
+            enabled: false
+          kubeEtcd:
+            enabled: false
+
+          alertmanager:
+            enabled: false
+
+          prometheus:
+            prometheusSpec:
+              retention: 14d                # one replica, but a longer memory than at home
+              retentionSize: 8GB            # whichever limit is reached first
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 400Mi
+                limits:
+                  memory: 1Gi
+              storageSpec:
+                volumeClaimTemplate:
+                  spec:
+                    storageClassName: local-path
+                    accessModes: ["ReadWriteOnce"]
+                    resources:
+                      requests:
+                        storage: 10Gi
+              serviceMonitorSelectorNilUsesHelmValues: false
+              podMonitorSelectorNilUsesHelmValues: false
+
+          grafana:
+            admin:
+              existingSecret: grafana-admin
+              userKey: admin-user
+              passwordKey: admin-password
+            ingress:
+              enabled: true
+              ingressClassName: tailscale
+              hosts:
+                - cloud-grafana
+              tls:
+                - hosts:
+                    - cloud-grafana         # its name in your tailnet
+    - repoURL: https://github.com/ivanwe2/homelab-k8s.git
+      targetRevision: main
+      path: clusters/cloud/manifests/monitoring
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m
+      refresh: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
