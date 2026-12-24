@@ -1,0 +1,44 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cloud-tailscale
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  sources:                                           # two sources, one app
+    - repoURL: https://pkgs.tailscale.com/helmcharts # 1) the operator's chart
+      chart: tailscale-operator
+      targetRevision: 1.106.5
+      helm:
+        releaseName: tailscale-operator
+        valuesObject:
+          operatorConfig:
+            hostname: cloud-operator                 # its name in the tailnet
+            resources:
+              requests:
+                cpu: 10m
+                memory: 64Mi
+              limits:
+                memory: 256Mi
+    - repoURL: https://github.com/ivanwe2/homelab-k8s.git   # 2) its key, sealed
+      targetRevision: main
+      path: clusters/cloud/manifests/tailscale
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: tailscale
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m
+      refresh: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
