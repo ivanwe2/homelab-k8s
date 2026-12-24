@@ -1,0 +1,6 @@
+# /etc/rancher/k3s/config.yaml on cloud-2 (agent), mode 600
+server: https://<private IP of cloud-1>:6443
+token: <node token from cloud-1>
+node-name: cloud-2
+node-taint:
+  - trial=true:NoSchedule         # nothing important here until its cost is known

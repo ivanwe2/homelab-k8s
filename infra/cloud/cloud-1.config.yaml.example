@@ -1,0 +1,7 @@
+# /etc/rancher/k3s/config.yaml on cloud-1 (server)
+node-name: cloud-1
+cluster-cidr: 10.52.0.0/16        # not the k3s defaults: the homelab cluster uses those
+service-cidr: 10.53.0.0/16
+tls-san:
+  - <Tailscale IP of cloud-1>
+  - cloud-1

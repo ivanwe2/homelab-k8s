@@ -1,0 +1,9 @@
+# Oracle quota policy "free-tier-guard": blocks every VM except the free Arm size.
+# Per availability domain (-count) and for the whole region (-regional-count).
+zero compute-core quotas in tenancy
+zero compute-memory quotas in tenancy
+set compute-core quota standard-a1-core-count to 2 in tenancy
+set compute-core quota standard-a1-core-regional-count to 4 in tenancy
+set compute-memory quota standard-a1-memory-count to 12 in tenancy
+set compute-memory quota standard-a1-memory-regional-count to 24 in tenancy
+set block-storage quota total-storage-gb to 200 in tenancy

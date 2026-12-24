@@ -9,6 +9,7 @@ I am building this to learn the platform side properly: how applications get dep
 | Area | What's used |
 |---|---|
 | **Cluster** | 3-node k3s (v1.36) on Debian 13 VMs, built from a cloud-init template on Proxmox VE |
+| **Second cluster** | `cloud`: k3s on two Arm VMs in two Oracle Cloud availability domains, reachable only over Tailscale. Set up, still empty: the always-on services move there next. |
 | **GitOps** | Argo CD with the app-of-apps pattern; automated sync with prune, self-heal and retry |
 | **Ingress & TLS** | Traefik ingress + cert-manager with a private root CA: every app is served over trusted HTTPS |
 | **Secrets** | Sealed Secrets: secrets are encrypted before they're committed, so they're safe in a public repo |
@@ -36,6 +37,8 @@ flowchart LR
   argo -->|pulls desired state| gh
   user["Browser<br/>*.homelab.internal"] -->|HTTPS| traefik
 ```
+
+The diagram shows the `homelab` cluster. A second, independent cluster, `cloud`, runs on Oracle's free tier and will take over the services that should stay up when the home server is off. The two share this repository, not a control plane. Setup: [infra/cloud](infra/cloud/README.md).
 
 ### How a change reaches the cluster
 1. **Bootstrap, once per cluster:** Helm installs Argo CD, and a single `root` Application is applied by hand.
@@ -72,7 +75,7 @@ bootstrap/     Argo CD Helm values and the root Application (applied once by han
 manifests/     Kubernetes manifests, one folder per app
 pub-cert.pem   Sealed Secrets public certificate (public by design: it can only encrypt)
 scripts/       Tools run by hand: the N-1 capacity check, a restic helper pod (not watched by Argo CD)
-infra/         Configuration of things outside the cluster, such as the backup server
+infra/         Configuration of things Argo CD doesn't manage: the backup server, the cloud VMs
 docs/          Design decisions and lessons learned
 ```
 
@@ -83,7 +86,7 @@ docs/          Design decisions and lessons learned
 - **Admin passwords are generated, not typed,** so they never end up in shell history.
 - **Database passwords never leave the cluster.** The PostgreSQL operator generates them into a Secret that Nextcloud reads directly; they don't exist on my laptop or in Git.
 - **Backups are scoped and encrypted.** The cluster's S3 key can only touch one bucket (tested: it's refused anywhere else), the backup server's admin credentials never enter the cluster, and file backups are encrypted by restic before they leave it.
-- **Nothing is exposed to the internet.** Hostnames under `homelab.internal` only resolve on my own machines. The private IP addresses in this repo can't be reached from outside my network.
+- **Nothing is exposed to the internet.** Hostnames under `homelab.internal` only resolve on my own machines. The private IP addresses in this repo can't be reached from outside my network. The cloud VMs have public addresses, but Oracle's firewall lets in no TCP at all, SSH included. I checked from outside with the API server and an ingress running.
 
 ## Failure drills
 
@@ -126,6 +129,7 @@ The reasoning behind each tool and trade-off: **[docs/decisions.md](docs/decisio
 - [x] Nextcloud on CloudNativePG (PostgreSQL operator, primary plus replica) and Valkey, with a database failover drill and a version upgrade through a pull request
 - [x] Resilience: replicated Prometheus, Traefik and the database operator, PodDisruptionBudgets, topology spread, an N-1 capacity check, maintenance and power-loss drills
 - [x] Backups: continuous PostgreSQL archiving with point-in-time restore, nightly encrypted file backups, restore drills (backup server outside the cluster, on the same host for now)
+- [x] A second cluster on Oracle Cloud's free tier: two Arm nodes in two data centres, private through Tailscale
 - [ ] Disaster recovery drill: rebuild from Git, the Sealed Secrets key and the backups alone, timed; then a second medium and an off-site copy
 - [ ] The trading platform from my bachelor's thesis (.NET, Go, Python, React; RabbitMQ, Redis, PostgreSQL), with images built by GitHub Actions and pushed to ghcr.io
 - [ ] Master's thesis: Go vs Rust service performance, measured on identical infrastructure
