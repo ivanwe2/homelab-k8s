@@ -1,0 +1,23 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: glance
+  annotations:
+    cert-manager.io/cluster-issuer: null   # null removes it: no cert-manager here
+spec:
+  ingressClassName: tailscale
+  tls:
+    - hosts:
+        - cloud-glance                # its name in your tailnet
+      secretName: null
+  rules:
+    - host: cloud-glance
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: glance
+                port:
+                  number: 8080

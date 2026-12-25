@@ -1,0 +1,54 @@
+server:
+  port: 8080
+
+pages:
+  - name: Homelab Command Center
+    columns:
+      - size: small
+        widgets:
+          - type: bookmarks
+            groups:
+              - title: Cloud
+                links:
+                  - title: Argo CD
+                    url: https://cloud-argocd.${TAILNET}
+                    icon: si:argo
+                  - title: Grafana
+                    url: https://cloud-grafana.${TAILNET}
+                    icon: si:grafana
+              - title: At home only
+                links:
+                  - title: Proxmox VE
+                    url: https://192.168.0.27:8006
+                    icon: si:proxmox
+                  - title: Backups (RustFS)
+                    url: http://192.168.0.40:9001
+                    icon: mdi:backup-restore
+                  - title: Llama.cpp backend
+                    url: http://192.168.0.71:9876
+                    icon: mdi:server
+
+      - size: full
+        widgets:
+          - type: monitor
+            cache: 30s
+            title: Cloud cluster
+            sites:
+              - title: Argo CD
+                url: https://cloud-argocd.${TAILNET}
+                check-url: http://argocd-server.argocd.svc.cluster.local
+                icon: si:argo
+              - title: Grafana
+                url: https://cloud-grafana.${TAILNET}
+                check-url: http://monitoring-grafana.monitoring.svc.cluster.local
+                icon: si:grafana
+              - title: Prometheus
+                url: https://cloud-grafana.${TAILNET}/explore
+                check-url: http://monitoring-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090/-/ready
+                icon: si:prometheus
+
+      - size: small
+        widgets:
+          - type: clock
+            hour-format: 24h
+          - type: calendar

@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: glance-env
+  namespace: glance
+spec:
+  encryptedData:
+    TAILNET: AgBTPOMN39ZF+QEIO5KVJeodZRg1aSqvsgYTsm2LrVuOmTg/ecxXt59diwo3Bn19kqQwAPh3SiQUhxoYBfAhDd9UlFe0LqmVDAspyJodfIr9f/1/NVge17IwVUAYRdRrN1AL36L6j/IZrTtG4sIVwmmL+9lOceJDc+59oYXI0HBzvLnUvFP5s8irwFzUq2hfCOQRudhRsBnKHhK8Z2/cXR47ct/ijEAi05wyC4CO6Oo/PsqO3Fqt5KbCv3FmK53Z6fo6RMbbqPYigNVIxXso2TTVmVD3lSsfnwhXT6GgCKmKgN/X5mg8UfBeijMTLHp6l1fEa4skjR81WQntIsMnDDMeV8DdwPuv8Z7ZzMXyxrMxXBbL3+LMkBSElrouPmPuVtgarSxnnTtY6q0E45FWZK/3Qext1Mt/7XRu/wNJSIw37ovp11ewqT4hrJp7RcyvxpVlzPk3j1b9K9vHb6M4S9OM4WpKXQ989CCo6WdjifSl5u4ucsZ2Epyy70bhP/hZ6JfIjwm5wGSjBQb9d6QOA8mHZqKU+CbW5guoa+hnzasW19wYI34PS5keXurFbvWQqIOV8ePo4blhpbjyJ0HGZO6n67T31BS5SZkpW4xN3BodyENLS7X1xvvg/zT3KwoqX7A5KAWq/FRWK9qkg+dhJ3f2r+OU7AfymlRc1ofdTKbMBOdJptN2uz68ur8KyjGaitfDi94puLQecTervKRqCTdv1Q==
+  template:
+    metadata:
+      name: glance-env
+      namespace: glance
