@@ -1,0 +1,20 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: navidrome
+spec:
+  ingressClassName: tailscale
+  tls:
+    - hosts:
+        - cloud-navidrome             # its name in your tailnet
+  rules:
+    - host: cloud-navidrome
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: navidrome
+                port:
+                  number: 4533

@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: navidrome-loader
+  namespace: navidrome
+spec:
+  restartPolicy: Never
+  securityContext:
+    runAsUser: 1000                   # the same user as Navidrome, so it may read the files
+    runAsGroup: 1000
+  containers:
+    - name: loader
+      image: busybox:1.37
+      command: ["sleep", "7200"]      # stays up for two hours; delete it when done
+      volumeMounts:
+        - name: data
+          mountPath: /data
+        - name: music
+          mountPath: /music           # writable here, read-only in Navidrome
+  volumes:
+    - name: data
+      persistentVolumeClaim:
+        claimName: navidrome-data
+    - name: music
+      persistentVolumeClaim:
+        claimName: navidrome-music
