@@ -5,7 +5,7 @@ metadata:
   labels:
     app: navidrome
 spec:
-  replicas: 1
+  replicas: 0
   strategy:
     type: Recreate                    # stop the old pod before starting the new one
   selector:

@@ -11,7 +11,7 @@ spec:
   containers:
     - name: loader
       image: busybox:1.37
-      command: ["sleep", "7200"]      # stays up for two hours; delete it when done
+      command: ["sleep", "86400"]      # stays up for two hours; delete it when done
       volumeMounts:
         - name: data
           mountPath: /data
